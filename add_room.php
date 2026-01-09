@@ -1,6 +1,6 @@
 <?php
 session_start();
-require_once("../icluldes/db.php");
+require_once("db.php");
 
 // Protect page - only admin
 if (!isset($_SESSION['user_type']) || $_SESSION['user_type'] !== 'admin') {

@@ -38,63 +38,82 @@ if (isset($_POST['login'])) {
     $password = trim($_POST['password']);
     $remember = isset($_POST['remember']);
 
-    $stmt = $conn->prepare("
-        SELECT id, username, password, user_type, profile_picture
-        FROM users
-        WHERE username=? AND status='active'
+    /* ================= CHECK INACTIVE USER ================= */
+    $checkStmt = $conn->prepare("
+        SELECT id 
+        FROM users 
+        WHERE username=? AND status='inactive'
     ");
-    $stmt->bind_param("s", $username);
-    $stmt->execute();
-    $result = $stmt->get_result();
+    $checkStmt->bind_param("s", $username);
+    $checkStmt->execute();
+    $checkResult = $checkStmt->get_result();
 
-    if ($result->num_rows === 1) {
-        $user = $result->fetch_assoc();
+    if ($checkResult->num_rows === 1) {
+         $error ="Account-kaagu waa INACTIVE. Fadlan la xiriir Admin.";
+    }
+    else {
 
-       if (password_verify($password, $user['password'])) {
+        /* ================= ORIGINAL CODE (SIDA UU YAHAY) ================= */
+        $stmt = $conn->prepare("
+            SELECT id, username, password, user_type, profile_picture
+            FROM users
+            WHERE username=? AND status='active'
+        ");
+        $stmt->bind_param("s", $username);
+        $stmt->execute();
+        $result = $stmt->get_result();
 
-    // Hubi in user_type uu yahay 'user' kaliya
-    if ($user['user_type'] !== 'user') {
-        $error = "Access denied: Kaliya users-ka caadiga ah ayaa gali kara.";
-    } else {
-        $_SESSION['user_id'] = $user['id'];
-        $_SESSION['username'] = $user['username'];
-        $_SESSION['user_type'] = $user['user_type'];
-        $_SESSION['profile_picture'] = $user['profile_picture'];
+        if ($result->num_rows === 1) {
+            $user = $result->fetch_assoc();
 
-        /* REMEMBER ME TOKEN */
-        if ($remember) {
-            $token = bin2hex(random_bytes(32));
-            $expires = date("Y-m-d H:i:s", time() + (86400 * 30));
+            if (password_verify($password, $user['password'])) {
 
-            $stmt2 = $conn->prepare("
-                INSERT INTO user_tokens (user_id, token, expires_at)
-                VALUES (?, ?, ?)
-            ");
-            $stmt2->bind_param("iss", $user['id'], $token, $expires);
-            $stmt2->execute();
+                if ($user['user_type'] !== 'user') {
+                    $error = "Access denied: Kaliya users-ka caadiga ah ayaa gali kara.";
+                } else {
 
-            setcookie(
-                "remember_token",
-                $token,
-                time() + (86400 * 30),
-                "/",
-                "",
-                false,
-                true
-            );
+                    $_SESSION['user_id'] = $user['id'];
+                    $_SESSION['username'] = $user['username'];
+                    $_SESSION['user_type'] = $user['user_type'];
+                    $_SESSION['profile_picture'] = $user['profile_picture'];
+
+                    if ($remember) {
+                        $token = bin2hex(random_bytes(32));
+                        $expires = date("Y-m-d H:i:s", time() + (86400 * 30));
+
+                        $stmt2 = $conn->prepare("
+                            INSERT INTO user_tokens (user_id, token, expires_at)
+                            VALUES (?, ?, ?)
+                        ");
+                        $stmt2->bind_param("iss", $user['id'], $token, $expires);
+                        $stmt2->execute();
+
+                        setcookie(
+                            "remember_token",
+                            $token,
+                            time() + (86400 * 30),
+                            "/",
+                            "",
+                            false,
+                            true
+                        );
+                    }
+
+                    header("Location: home.php");
+                    exit;
+                }
+
+            } else {
+                $error = "Password waa khalad.";
+            }
+
+        } else {
+            $error = "Username ama password waa qalad.";
         }
-
-        header("Location: home.php");
-        exit;
     }
 
-} else {
-    $error = "Password waa khalad.";
 }
-    
 
-}
-}
 
 ?>
 

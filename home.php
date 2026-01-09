@@ -91,23 +91,7 @@ session_start();
   </div>
 </header>
 
-<!-- <script>
-  const menuBtn = document.getElementById("menuBtn");
-  const closeBtn = document.getElementById("closeBtn");
-  const links = document.getElementById("links");
 
-  menuBtn.addEventListener("click", () => {
-    links.classList.remove("hidden");
-    menuBtn.classList.add("hidden");
-    closeBtn.classList.remove("hidden");
-  });
-
-  closeBtn.addEventListener("click", () => {
-    links.classList.add("hidden");
-    menuBtn.classList.remove("hidden");
-    closeBtn.classList.add("hidden");
-  });
-</script> -->
 
 
 

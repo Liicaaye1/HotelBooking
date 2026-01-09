@@ -57,7 +57,7 @@ if (isset($_GET['id'], $_GET['status'])) {
         </div>
 
         <nav class="mt-6">
-            <a href="dashboard.php" class="flex items-center px-6 py-3 hover:bg-white/10">
+            <a href="Admin_dashboard.php" class="flex items-center px-6 py-3 hover:bg-white/10">
                 <i class="fa-solid fa-gauge mr-3"></i> Dashboard
             </a>
             <a href="add_room.php" class="flex items-center px-6 py-3 hover:bg-white/10">
@@ -139,7 +139,7 @@ if (isset($_GET['id'], $_GET['status'])) {
                                     <a href="?id=<?= $row['id']; ?>&status=available" class="text-red-600 font-bold hover:underline">Booked</a>
                                     <?php endif; ?>
                                 </td>
-                                <td class="py-2">$<?= htmlspecialchars($row['description'],2); ?></td>
+                                <td class="py-2"><?= htmlspecialchars($row['description'],2); ?></td>
                          </td>
                  <td>
                        <!-- EDIT ICON -->
